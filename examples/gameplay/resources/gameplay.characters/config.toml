@@ -1,0 +1,10 @@
+# Character menu behaviour after login.
+auto_create = true    # an account with no character gets one named after its display name
+auto_select = true    # an account with characters plays the most recently played one
+
+# Appearance of created characters (validated against the runtime's capabilities; see
+# docs/gameplay/APPEARANCE.md).
+[default_appearance]
+schema = 1
+archetype = "female"
+skin_tone = 2

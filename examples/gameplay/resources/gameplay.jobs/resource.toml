@@ -1,0 +1,11 @@
+[resource]
+id = "gameplay.jobs"
+name = "Jobs (reference)"
+version = "1.0.0"
+description = "On-duty players receive a salary at a fixed interval."
+scripts = ["main.lua"]
+config = "config.toml"
+permissions = ["economy.admin", "characters.data", "commands.register", "timers"]
+
+[dependencies]
+"gameplay.characters" = "^2.0"

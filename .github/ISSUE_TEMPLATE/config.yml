@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security problem
+    url: https://sixm.win/support
+    about: Please write to support@sixm.win instead of opening an issue.
+  - name: Help with playing or hosting
+    url: https://discord.gg/playsixm
+    about: The community answers fastest on Discord.

@@ -1,0 +1,8 @@
+[resource]
+id = "examples.welcome"
+name = "Welcome"
+version = "1.0.0"
+description = "Greets players and keeps an online count (basic event handling)."
+authors = ["MSix"]
+scripts = ["main.lua"]
+permissions = ["players.read"]

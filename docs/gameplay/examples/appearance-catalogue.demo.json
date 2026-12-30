@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "runtime": "demo (synthetic: no game runtime draws this catalogue)",
+  "description": "A synthetic catalogue for tests, documentation and the example resources. Every entry is support = synthetic or planned. A runtime adapter publishes its own catalogue with the models, parameters and items it can actually draw.",
+  "palettes": {
+    "skin": {"label": "Skin tones", "size": 6},
+    "eyes": {"label": "Eye colours", "colors": [{"label": "Brown"}, {"label": "Hazel"}, {"label": "Green"}, {"label": "Blue"}, {"label": "Grey"}, {"label": "Amber"}]},
+    "hair": {"label": "Hair colours", "colors": [{"label": "Black"}, {"label": "Dark brown"}, {"label": "Brown"}, {"label": "Auburn"}, {"label": "Blonde"}, {"label": "Platinum"}, {"label": "Grey"}, {"label": "Red"}]},
+    "cloth": {"label": "Fabric colours", "size": 10}
+  },
+  "parameters": {
+    "face.shape": {"label": "Face shape", "kind": "index", "count": 12},
+    "face.jaw_width": {"label": "Jaw width", "kind": "scalar"},
+    "face.chin": {"label": "Chin", "kind": "scalar"},
+    "face.cheekbones": {"label": "Cheekbones", "kind": "scalar"},
+    "face.nose_width": {"label": "Nose width", "kind": "scalar"},
+    "face.eye_shape": {"label": "Eye shape", "kind": "scalar"},
+    "face.lips": {"label": "Lips", "kind": "scalar"},
+    "face.age": {"label": "Visible age", "kind": "scalar", "min": 0, "max": 1, "default": 0.2},
+    "skin.tone": {"label": "Skin tone", "kind": "color", "palette": "skin", "default": 2},
+    "skin.complexion": {"label": "Complexion", "kind": "index", "count": 6},
+    "skin.freckles": {"label": "Freckles", "kind": "scalar", "min": 0, "max": 1},
+    "eyes.color": {"label": "Eye colour", "kind": "color", "palette": "eyes"},
+    "brows.style": {"label": "Eyebrows", "kind": "index", "count": 8},
+    "brows.color": {"label": "Eyebrow colour", "kind": "color", "palette": "hair"},
+    "hair.color": {"label": "Hair colour", "kind": "color", "palette": "hair"},
+    "hair.highlight": {"label": "Hair highlight", "kind": "color", "palette": "hair"},
+    "beard.color": {"label": "Facial hair colour", "kind": "color", "palette": "hair"},
+    "body.height": {"label": "Height", "kind": "scalar"},
+    "body.weight": {"label": "Weight", "kind": "scalar"},
+    "body.muscle": {"label": "Muscularity", "kind": "scalar", "min": 0, "max": 1},
+    "body.tail_length": {"label": "Tail length", "kind": "scalar", "support": "planned"}
+  },
+  "slots": {
+    "hair": {"label": "Hairstyle", "group": "hair", "outfit": false},
+    "beard": {"label": "Facial hair", "group": "hair", "outfit": false},
+    "top": {"label": "Top", "group": "clothing", "required": true},
+    "legs": {"label": "Trousers", "group": "clothing", "required": true},
+    "shoes": {"label": "Shoes", "group": "clothing"},
+    "hat": {"label": "Hat", "group": "accessory"},
+    "glasses": {"label": "Glasses", "group": "accessory"},
+    "watch": {"label": "Watch", "group": "accessory"},
+    "jewellery": {"label": "Jewellery", "group": "accessory", "max_items": 4},
+    "bag": {"label": "Bag", "group": "accessory"},
+    "tattoo.torso": {"label": "Torso tattoos", "group": "tattoo", "outfit": false, "max_items": 8},
+    "tattoo.arms": {"label": "Arm tattoos", "group": "tattoo", "outfit": false, "max_items": 8}
+  },
+  "models": {
+    "female": {
+      "label": "Female",
+      "archetype": "female",
+      "support": "synthetic",
+      "parameters": {
+        "face.shape": {}, "face.jaw_width": {}, "face.chin": {}, "face.cheekbones": {}, "face.nose_width": {}, "face.eye_shape": {}, "face.lips": {},
+        "face.age": {}, "skin.tone": {}, "skin.complexion": {}, "skin.freckles": {}, "eyes.color": {}, "brows.style": {}, "brows.color": {},
+        "hair.color": {}, "hair.highlight": {}, "body.height": {"min": -0.5, "max": 0.5}, "body.weight": {}, "body.muscle": {"max": 0.8}
+      },
+      "slots": ["hair", "top", "legs", "shoes", "hat", "glasses", "watch", "jewellery", "bag", "tattoo.torso", "tattoo.arms"],
+      "default_items": {"hair": "hair.long", "top": "top.tshirt", "legs": "legs.jeans", "shoes": "shoes.sneakers"},
+      "presets": {
+        "casual": {"label": "Casual", "items": {"top": {"item": "top.hoodie", "tints": [3]}, "legs": "legs.jeans", "shoes": "shoes.sneakers"}},
+        "police_patrol": {"label": "Police patrol", "items": {"top": "top.police_shirt", "legs": "legs.police_trousers", "shoes": "shoes.boots", "hat": "hat.police_cap"}}
+      },
+      "preview": {"cameras": ["face", "body", "full"], "lighting": ["studio", "world"], "rotation": true},
+      "legacy": {"skin_tone": "skin.tone", "eye_color": "eyes.color", "hair.color": "hair.color", "hair.highlight": "hair.highlight"}
+    },
+    "male": {
+      "label": "Male",
+      "archetype": "male",
+      "support": "synthetic",
+      "parameters": {
+        "face.shape": {}, "face.jaw_width": {}, "face.chin": {}, "face.cheekbones": {}, "face.nose_width": {}, "face.eye_shape": {}, "face.lips": {},
+        "face.age": {}, "skin.tone": {}, "skin.complexion": {}, "skin.freckles": {}, "eyes.color": {}, "brows.style": {}, "brows.color": {},
+        "hair.color": {}, "hair.highlight": {}, "beard.color": {}, "body.height": {}, "body.weight": {}, "body.muscle": {}, "body.tail_length": {}
+      },
+      "slots": ["hair", "beard", "top", "legs", "shoes", "hat", "glasses", "watch", "jewellery", "bag", "tattoo.torso", "tattoo.arms"],
+      "default_items": {"hair": "hair.short", "top": "top.tshirt", "legs": "legs.jeans", "shoes": "shoes.sneakers"},
+      "presets": {
+        "casual": {"label": "Casual", "items": {"top": "top.hoodie", "legs": "legs.shorts", "shoes": "shoes.sneakers"}},
+        "police_patrol": {"label": "Police patrol", "items": {"top": "top.police_shirt", "legs": "legs.police_trousers", "shoes": "shoes.boots", "hat": "hat.police_cap"}}
+      },
+      "preview": {"cameras": ["face", "body", "full"], "lighting": ["studio"], "rotation": true},
+      "legacy": {"skin_tone": "skin.tone", "eye_color": "eyes.color", "hair.color": "hair.color", "facial_hair.color": "beard.color"}
+    },
+    "robot": {"label": "Robot", "archetype": "custom.robot", "support": "planned", "slots": []}
+  },
+  "items": {
+    "hair.short": {"slot": "hair", "label": "Short", "price": 20},
+    "hair.buzz": {"slot": "hair", "label": "Buzz cut", "price": 15},
+    "hair.long": {"slot": "hair", "label": "Long", "models": ["female"], "price": 40},
+    "beard.stubble": {"slot": "beard", "label": "Stubble", "models": ["male"], "price": 10},
+    "beard.full": {"slot": "beard", "label": "Full beard", "models": ["male"], "price": 25},
+    "top.tshirt": {"slot": "top", "label": "T-shirt", "variants": ["white", "black", "red"], "tints": ["cloth"], "tags": ["casual"], "price": 25,
+                   "legacy": {"slot": "torso", "drawable": 1}},
+    "top.hoodie": {"slot": "top", "label": "Hoodie", "tints": ["cloth"], "tags": ["casual"], "price": 60},
+    "top.coat": {"slot": "top", "label": "Long coat", "variants": ["camel", "navy"], "covers": ["jewellery"], "conflicts": ["bag.backpack"], "tags": ["formal"], "price": 220},
+    "top.police_shirt": {"slot": "top", "label": "Police shirt", "tags": ["police", "uniform"], "requires": ["police"]},
+    "legs.jeans": {"slot": "legs", "label": "Jeans", "variants": ["blue", "black"], "tags": ["casual"], "price": 45, "legacy": {"slot": "legs", "drawable": 4}},
+    "legs.shorts": {"slot": "legs", "label": "Shorts", "tags": ["casual"], "price": 30},
+    "legs.police_trousers": {"slot": "legs", "label": "Police trousers", "tags": ["police", "uniform"], "requires": ["police"]},
+    "shoes.sneakers": {"slot": "shoes", "label": "Sneakers", "tints": ["cloth", "cloth"], "price": 70},
+    "shoes.boots": {"slot": "shoes", "label": "Boots", "price": 90},
+    "hat.cap": {"slot": "hat", "label": "Cap", "tints": ["cloth"], "price": 20},
+    "hat.police_cap": {"slot": "hat", "label": "Police cap", "tags": ["police", "uniform"], "requires": ["police"]},
+    "hat.motorcycle_helmet": {"slot": "hat", "label": "Motorcycle helmet", "conflicts": ["slot:glasses"], "price": 150},
+    "glasses.aviators": {"slot": "glasses", "label": "Aviators", "tints": ["cloth"], "price": 80},
+    "watch.steel": {"slot": "watch", "label": "Steel watch", "price": 300},
+    "jewellery.ring": {"slot": "jewellery", "label": "Ring", "price": 120},
+    "jewellery.chain": {"slot": "jewellery", "label": "Chain", "price": 200},
+    "jewellery.earrings": {"slot": "jewellery", "label": "Earrings", "models": ["female"], "price": 90},
+    "bag.backpack": {"slot": "bag", "label": "Backpack", "price": 50},
+    "tattoo.torso.rose": {"slot": "tattoo.torso", "label": "Rose", "price": 150},
+    "tattoo.torso.anchor": {"slot": "tattoo.torso", "label": "Anchor", "price": 120},
+    "tattoo.arms.sleeve": {"slot": "tattoo.arms", "label": "Full sleeve", "support": "planned"}
+  },
+  "traits": {
+    "age": {"label": "Age (roleplay)", "type": "integer", "min": 18, "max": 99},
+    "height_cm": {"label": "Height in cm (roleplay)", "type": "integer", "min": 140, "max": 210},
+    "nationality": {"label": "Nationality (roleplay)", "type": "text", "max_length": 32},
+    "blood_type": {"label": "Blood type (roleplay)", "type": "choice", "choices": ["a", "b", "ab", "o"]},
+    "organ_donor": {"label": "Organ donor (roleplay)", "type": "boolean"}
+  }
+}

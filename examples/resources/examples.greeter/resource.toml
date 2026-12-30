@@ -1,0 +1,10 @@
+[resource]
+id = "examples.greeter"
+name = "Greeter"
+version = "1.0.0"
+description = "Depends on examples.core; reads its configuration; listens to other resources."
+scripts = ["main.lua"]
+config = "config.toml"
+
+[dependencies]
+"examples.core" = "^1.0"

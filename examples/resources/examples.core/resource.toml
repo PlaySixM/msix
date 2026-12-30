@@ -1,0 +1,6 @@
+[resource]
+id = "examples.core"
+name = "Core library"
+version = "1.2.0"
+description = "Shared helpers exported to resources that depend on it."
+scripts = ["main.lua"]

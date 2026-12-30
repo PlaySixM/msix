@@ -1,0 +1,2 @@
+{ "id": "shop.mall.3", "kind": "business", "name": "Mall shop", "interior_id": "interior.shop.mall",
+  "instance_mode": "shared" }

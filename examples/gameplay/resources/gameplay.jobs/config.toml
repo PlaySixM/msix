@@ -1,0 +1,11 @@
+currency = "USD"
+pay_interval_ms = 600000   # every 10 minutes
+salary = 25000             # 250.00
+
+[[jobs]]
+id = "courier"
+salary = 25000
+
+[[jobs]]
+id = "mechanic"
+salary = 40000

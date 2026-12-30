@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "archetype": "human",
+  "skin_tone": 1,
+  "eye_color": 2,
+  "hair": { "style": 1, "color": 0, "highlight": 2 },
+  "facial_hair": { "style": 1, "opacity": 0.5 },
+  "face": { "shape": { "mother": 3, "father": 7, "mix": 0.5 } },
+  "clothing": [ { "slot": "torso", "drawable": 0, "texture": 2 } ],
+  "tattoos": [ { "zone": "arm_left", "collection": "synth.ink", "overlay": "anchor" } ],
+  "extensions": { "vendor.custom": { "glow": true } }
+}

@@ -1,0 +1,19 @@
+name: Something is broken
+description: A bug in the server, the client, the in-game part or a Lua function
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "And what did you expect instead?"}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: "How can we make it happen again", placeholder: "1. Start the server with ...\n2. ..."}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Version or commit, placeholder: 0.2.49}
+    validations: {required: true}
+  - type: textarea
+    id: log
+    attributes: {label: Log, description: "Take out names, addresses and keys first.", render: text}

@@ -1,0 +1,8 @@
+[resource]
+id = "gameplay.characters"
+name = "Login and characters (reference)"
+version = "2.0.0"
+description = "The player flow: character menu after login, creation, selection, switching; character_of(session) for other resources."
+scripts = ["main.lua"]
+config = "config.toml"
+permissions = ["sessions.read", "sessions.manage", "characters.manage", "characters.data", "commands.register"]

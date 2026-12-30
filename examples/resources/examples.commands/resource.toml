@@ -1,0 +1,7 @@
+[resource]
+id = "examples.commands"
+name = "Admin commands"
+version = "1.0.0"
+description = "Custom console commands (custom command registration)."
+scripts = ["main.lua"]
+permissions = ["commands.register", "players.read", "players.kick"]

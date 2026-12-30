@@ -1,0 +1,60 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-msix",
+        "VCPKG_HOST_TRIPLET": "x64-windows-msix",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/vcpkg_installed",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "windows-x64",
+      "displayName": "Windows x64 (MSVC, Debug + Release)",
+      "inherits": "windows-base"
+    },
+    {
+      "name": "linux-x64",
+      "displayName": "Linux x64 server libraries (GCC, Release; scripting, server, gameplay)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": "ON",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed-linux"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "windows-x64", "configuration": "Debug" },
+    { "name": "release", "configurePreset": "windows-x64", "configuration": "Release" },
+    { "name": "linux-release", "configurePreset": "linux-x64", "configuration": "Release" }
+  ],
+  "testPresets": [
+    {
+      "name": "debug", "configurePreset": "windows-x64", "configuration": "Debug",
+      "output": { "outputOnFailure": true }, "execution": { "timeout": 300 }
+    },
+    {
+      "name": "release", "configurePreset": "windows-x64", "configuration": "Release",
+      "output": { "outputOnFailure": true }, "execution": { "timeout": 300 }
+    },
+    {
+      "name": "linux-release", "configurePreset": "linux-x64", "configuration": "Release",
+      "output": { "outputOnFailure": true }, "execution": { "timeout": 300 }
+    }
+  ]
+}

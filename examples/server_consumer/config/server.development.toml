@@ -1,0 +1,9 @@
+# Development overlay: merged over server.toml when the environment is "development".
+[server]
+name = "MSix Example Server (development)"
+
+[logging]
+level = "debug"
+
+[management_api]
+port = 0   # any free port, so several developers' servers do not collide

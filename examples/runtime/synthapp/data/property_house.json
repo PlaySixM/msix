@@ -1,0 +1,2 @@
+{ "id": "house.hill.12", "kind": "house", "name": "Hill house", "interior_id": "interior.house.family",
+  "instance_mode": "per_owner" }

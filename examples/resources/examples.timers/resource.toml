@@ -1,0 +1,6 @@
+[resource]
+id = "examples.timers"
+name = "Timers"
+version = "1.0.0"
+description = "One-shot and repeating timers, cancelling, and require()."
+scripts = ["main.lua"]

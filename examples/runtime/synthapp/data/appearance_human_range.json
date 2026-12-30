@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "archetype": "human",
+  "skin_tone": 9,
+  "face": { "morphs": { "jaw": 1.5, "chin": 0.1 } },
+  "clothing": [ { "slot": "torso", "drawable": 7 }, { "slot": "gloves", "drawable": 0 } ]
+}

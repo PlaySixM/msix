@@ -1,0 +1,2 @@
+{ "id": "apt.harbor.1", "kind": "apartment", "name": "Harbor 1", "interior_id": "interior.apartment.small",
+  "instance_mode": "shared", "entry": { "x": 1.5, "y": 0, "z": -2, "heading": 90, "world": 0 } }

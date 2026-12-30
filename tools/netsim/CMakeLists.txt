@@ -1,0 +1,5 @@
+add_library(msix_netsim_lib STATIC netsim.cpp)
+add_library(msix::netsim ALIAS msix_netsim_lib)
+target_include_directories(msix_netsim_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(msix_netsim_lib PUBLIC cxx_std_20)
+target_link_libraries(msix_netsim_lib PRIVATE msix::compiler_options PUBLIC ws2_32)

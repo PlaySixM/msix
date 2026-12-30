@@ -1,0 +1,12 @@
+name: An idea
+description: Something SixM should be able to do
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: What should it do, description: "Who needs it: players, server owners or script authors?"}
+    validations: {required: true}
+  - type: dropdown
+    id: build
+    attributes: {label: Would you like to build it, options: ["Yes", "With some help", "No, it is just an idea"]}
+    validations: {required: true}

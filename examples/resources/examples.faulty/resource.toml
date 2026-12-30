@@ -1,0 +1,6 @@
+[resource]
+id = "examples.faulty"
+name = "Faulty"
+version = "0.1.0"
+description = "Shows error handling and recovery."
+scripts = ["main.lua"]

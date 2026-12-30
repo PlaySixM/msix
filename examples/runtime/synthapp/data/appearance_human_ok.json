@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "archetype": "human",
+  "skin_tone": 3,
+  "hair": { "style": 2 },
+  "face": { "morphs": { "jaw": 0.25, "nose": -0.5 } },
+  "body": { "height": 0.5, "build": -1 },
+  "clothing": [
+    { "slot": "torso", "drawable": 1, "texture": 0 },
+    { "slot": "legs", "drawable": 0 },
+    { "slot": "feet", "drawable": 1 }
+  ],
+  "accessories": [ { "slot": "hat", "drawable": 0 } ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "msix:gameplay/capabilities.v1",
+  "title": "Appearance capabilities of a runtime adapter",
+  "description": "Published by an authorised runtime adapter; counts of 0 (or missing) mean unsupported.",
+  "type": "object",
+  "properties": {
+    "archetypes": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+    "skin_tones": { "type": "integer", "minimum": 0 },
+    "eye_colors": { "type": "integer", "minimum": 0 },
+    "hair_styles": { "type": "integer", "minimum": 0 },
+    "hair_colors": { "type": "integer", "minimum": 0 },
+    "facial_hair_styles": { "type": "integer", "minimum": 0 },
+    "face_shapes": { "type": "integer", "minimum": 0 },
+    "face_morphs": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+    "body_parameters": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+    "clothing": { "$ref": "#/$defs/slots" },
+    "accessories": { "$ref": "#/$defs/slots" },
+    "tattoo_zones": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+    "max_tattoos": { "type": "integer", "minimum": 0, "maximum": 256 },
+    "extensions": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+    "schema": { "const": 1, "description": "Appearance schema version these capabilities describe (added by the server)." }
+  },
+  "$defs": {
+    "slots": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "max_drawable": { "type": "integer", "minimum": 0, "description": "Inclusive maximum: drawable 0..max_drawable is valid." },
+          "max_texture": { "type": "integer", "minimum": 0, "description": "Inclusive maximum: texture 0..max_texture is valid." }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Resource configuration: available to scripts as msix.config.
+greeting = "Welcome to the server"
+announce_joins = true
+
+[style]
+suffix = "!"

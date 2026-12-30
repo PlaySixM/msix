@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "archetype": "robot",
+  "skin_tone": 2,
+  "accessories": [ { "slot": "antenna", "drawable": 1 } ]
+}

@@ -1,0 +1,52 @@
+# Example dedicated server configuration (docs/SERVER_CONFIGURATION.md).
+# Paths are relative to this file. Secrets are hashes, never plain text.
+
+[server]
+id = "7f3c2a10-5d2e-4c1b-9a77-2d0c5e6f8a01"
+name = "MSix Example Server"
+description = "Synthetic players, example resources"
+max_players = 3
+state_directory = "state"
+autostart_resources = true
+
+[network]
+# Where the game transport listens. The management framework reports it; the
+# application passes it to its transport.
+address = "0.0.0.0"
+port = 30120
+
+[access]
+allowlist = false
+maintenance = false
+maintenance_message = "The server is under maintenance. Back soon."
+
+[access.assignments]
+"local:owner" = ["owner"]
+"local:alice" = ["moderator"]
+
+[[roles]]
+name = "builder"
+description = "Works on resources, nothing else"
+permissions = ["resources.*", "server.status"]
+
+[shutdown]
+grace_seconds = 5
+restart_warnings = [300, 60, 10]
+
+[logging]
+level = "info"
+directory = "logs"
+max_file_mb = 10
+max_files = 5
+
+[monitoring]
+cpu_warn_percent = 95
+errors_warn_per_minute = 10
+
+[management_api]
+# Off in the file: the demo enables it at runtime with a key it generates.
+enabled = false
+address = "127.0.0.1"
+port = 30121
+requests_per_minute = 600
+auth_failures_per_minute = 5

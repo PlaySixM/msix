@@ -1,0 +1,11 @@
+[resource]
+id = "gameplay.banking"
+name = "Banking (reference)"
+version = "1.0.0"
+description = "Balances, deposits, withdrawals and payments between players."
+scripts = ["main.lua"]
+config = "config.toml"
+permissions = ["economy.read", "economy.transfer", "commands.register"]
+
+[dependencies]
+"gameplay.characters" = "^2.0"

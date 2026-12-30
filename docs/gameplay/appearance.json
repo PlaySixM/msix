@@ -1,0 +1,78 @@
+{
+  "format": "msix-appearance-index/1",
+  "description": "Machine-readable list of the C011 character appearance functions (msix.appearance.*), their permissions, arguments, results, errors and events. Every function takes one table. 'acting' names the field that must be a character active in a session when the host enforces sessions (gameplay.offline lifts it). force = true needs appearance.admin. Human documentation: docs/gameplay/APPEARANCE.md. Document and catalogue schemas: schemas/appearance.v2.schema.json, schemas/appearance-catalogue.v1.schema.json. A test checks that this list and the registered functions are the same.",
+  "module": {"name": "msix_gameplay", "version": "0.5.0", "abi": "msix_gameplay_abi_0_5", "binding": "bind_appearance", "service": "AppearanceService"},
+  "status": {
+    "implemented_and_tested": "the catalogue, validation, resolution, revisions, persistence, restricted items, outfits, previews, the schema 1 migration and these functions (tests/appearance_tests.cpp)",
+    "runtime": "no catalogue is qualified on a game runtime: whether a runtime draws a document is a separate, runtime-specific gate (support levels in the catalogue)"
+  },
+  "permissions": {
+    "appearance.read": "catalogue, models, items, defaults, validation, migration, appearances, entitlements, previews",
+    "appearance.manage": "change appearances, apply and wear outfits, run previews",
+    "appearance.admin": "grant and revoke entitlements; force = true skips restricted-item checks"
+  },
+  "types": {
+    "appearance": "schema 2 document: {schema = 2, model, preset?, parameters?, items?, traits?} (schemas/appearance.v2.schema.json)",
+    "resolved": "{schema = 2, model, preset?, parameters (every parameter of the model), items {slot = {item, variant?, tints} | list}, hidden [slots], traits}",
+    "record": "{character_id, revision, schema, appearance, resolved, valid, problem?}",
+    "preview": "{preview_id, owner, character_id ('' for a draft), base_revision, version (counts its changes), appearance, resolved, view {camera?, heading?, lighting?}, started_at, touched_at}",
+    "patch": "{model?, preset? (id or false), parameters? {id = value | false}, items? {slot = selection | false}, traits? {id = value | false}}: false in parameters and traits returns to the default (a boolean trait stores false); false in items leaves the slot empty",
+    "outfit": "{schema = 2, model, preset?, items?}: outfit slots only",
+    "item": "{id, slot, label, models, variants, tints [{palette, count}], tags, requires, conflicts, covers, support, price?, description?, allowed? (with character_id)}",
+    "model": "{id, label, archetype, support, parameters [{id, group, label, kind, min?, max?, count?, palette?, default, support}], slots [{id, group, label, required, outfit, max_items}], presets [{id, label}], traits [{id, label, type, min?, max?, max_length?, choices?}], preview {cameras, lighting, rotation}, default (resolved, without traits), description?}"
+  },
+  "functions": [
+    {"name": "msix.appearance.catalogue", "permission": "appearance.read", "args": {}, "returns": "{etag, runtime, models [{id, label, archetype, support, parameters (count), slots, presets}], items (count)}", "errors": ["unsupported (no catalogue)"]},
+    {"name": "msix.appearance.model", "permission": "appearance.read", "args": {"model": "string"}, "returns": "model", "errors": ["unsupported", "not-found"]},
+    {"name": "msix.appearance.items", "permission": "appearance.read", "args": {"model": "string?", "slot": "string?", "tag": "string?", "character_id": "string?", "offset": "integer >= 0?", "limit": "integer 1-100? (50)"}, "returns": "{items [item], total, offset}; planned items are left out", "errors": ["invalid", "not-found", "unsupported"]},
+    {"name": "msix.appearance.item", "permission": "appearance.read", "args": {"item_id": "string"}, "returns": "item", "errors": ["not-found", "unsupported"]},
+    {"name": "msix.appearance.default", "permission": "appearance.read", "args": {"model": "string"}, "returns": "{appearance, resolved}", "errors": ["unsupported"]},
+    {"name": "msix.appearance.validate", "permission": "appearance.read", "args": {"appearance": "appearance"}, "returns": "{ok = true, resolved} or {ok = false, error, reason}", "errors": ["unsupported (no catalogue)"]},
+    {"name": "msix.appearance.migrate", "permission": "appearance.read", "args": {"appearance": "schema 1 document"}, "returns": "{appearance, dropped [paths]}", "errors": ["invalid", "unsupported"]},
+    {"name": "msix.appearance.get", "permission": "appearance.read", "args": {"character_id": "string"}, "returns": "record", "errors": ["not-found"]},
+    {"name": "msix.appearance.set", "permission": "appearance.manage", "acting": "character_id", "args": {"character_id": "string", "appearance": "appearance", "expected_revision": "integer?", "force": "boolean?"}, "returns": "record", "errors": ["invalid", "unsupported", "conflict", "restricted", "stale", "retired", "not-found", "no-session"]},
+    {"name": "msix.appearance.update", "permission": "appearance.manage", "acting": "character_id", "args": {"character_id": "string", "patch": "patch", "expected_revision": "integer?", "force": "boolean?"}, "returns": "record", "errors": ["invalid", "unsupported", "conflict", "restricted", "stale", "retired", "not-found", "no-session"]},
+    {"name": "msix.appearance.outfits.save_current", "permission": "appearance.manage", "acting": "character_id", "args": {"character_id": "string", "name": "string 1-32"}, "returns": "true", "errors": ["invalid", "slot-limit", "retired", "not-found", "no-session"]},
+    {"name": "msix.appearance.outfits.apply", "permission": "appearance.manage", "acting": "character_id", "args": {"character_id": "string", "name": "string", "expected_revision": "integer?", "force": "boolean?"}, "returns": "record", "errors": ["not-found", "unsupported", "conflict", "restricted", "stale", "no-session"]},
+    {"name": "msix.appearance.outfits.wear", "permission": "appearance.manage", "acting": "character_id", "args": {"character_id": "string", "outfit": "outfit", "expected_revision": "integer?", "force": "boolean?"}, "returns": "record", "errors": ["invalid", "unsupported", "conflict", "restricted", "stale", "no-session"]},
+    {"name": "msix.appearance.entitlements", "permission": "appearance.read", "args": {"character_id": "string"}, "returns": "array of tags", "errors": ["not-found"]},
+    {"name": "msix.appearance.may_wear", "permission": "appearance.read", "args": {"character_id": "string", "item_id": "string"}, "returns": "boolean", "errors": ["not-found", "unsupported"]},
+    {"name": "msix.appearance.grant", "permission": "appearance.admin", "args": {"character_id": "string", "tag": "string 1-64 (a-z 0-9 . _ - :)"}, "returns": "true (also when already held)", "errors": ["invalid", "not-found", "capacity"]},
+    {"name": "msix.appearance.revoke", "permission": "appearance.admin", "args": {"character_id": "string", "tag": "string"}, "returns": "true", "errors": ["not-found"]},
+    {"name": "msix.appearance.preview.begin", "permission": "appearance.manage", "args": {"owner": "string 1-128 (the session id in SixM)", "character_id": "string? (absent: a draft)", "base": "model id or appearance? (required for a draft)"}, "returns": "preview", "errors": ["invalid", "unsupported", "not-found", "capacity"]},
+    {"name": "msix.appearance.preview.update", "permission": "appearance.manage", "args": {"preview_id": "string", "patch": "patch?", "appearance": "appearance? (replaces the document)"}, "returns": "preview", "errors": ["not-found", "invalid", "unsupported", "conflict"]},
+    {"name": "msix.appearance.preview.view", "permission": "appearance.manage", "args": {"preview_id": "string", "camera": "string?", "heading": "number 0-360?", "lighting": "string?"}, "returns": "preview", "errors": ["not-found", "invalid", "unsupported"]},
+    {"name": "msix.appearance.preview.get", "permission": "appearance.read", "args": {"preview_id": "string? | owner: string?"}, "returns": "preview (nil for an owner without one)", "errors": ["not-found"]},
+    {"name": "msix.appearance.preview.commit", "permission": "appearance.manage", "args": {"preview_id": "string", "force": "boolean?"}, "returns": "record", "errors": ["not-found", "unavailable (draft)", "stale", "restricted", "no-session"]},
+    {"name": "msix.appearance.preview.cancel", "permission": "appearance.manage", "args": {"preview_id": "string"}, "returns": "true", "errors": ["not-found"]}
+  ],
+  "related": [
+    {"name": "msix.characters.create", "note": "takes a schema 1 or 2 appearance; restricted items are refused"},
+    {"name": "msix.session.create_character", "note": "creates and plays a character for a session's account; the appearance as above"},
+    {"name": "msix.characters.validate_appearance", "note": "validates by schema (1 or 2)"},
+    {"name": "msix.characters.outfits.list", "note": "saved outfits {name, outfit, created_at}"},
+    {"name": "msix.characters.outfits.save", "note": "saves an outfit document (schema 2: outfit slots only)"},
+    {"name": "msix.characters.outfits.delete", "note": "deletes a saved outfit"}
+  ],
+  "events": [
+    {"name": "gameplay.character.appearance_changed", "payload": "{v = 1, character_id, revision, schema, session?}", "when": "every stored change (set, update, outfits, commits, characters.set_appearance)"},
+    {"name": "gameplay.appearance.preview_started", "payload": "{v = 1, preview_id, owner, character_id, base_revision, version, appearance (resolved), view, session?}"},
+    {"name": "gameplay.appearance.preview_changed", "payload": "same as preview_started"},
+    {"name": "gameplay.appearance.preview_ended", "payload": "{v = 1, preview_id, owner, character_id, reason, revision? (committed), session?}", "reasons": ["committed", "cancelled", "replaced", "owner-left", "expired", "or the reason a host gave"]},
+    {"name": "gameplay.appearance.entitlement_granted", "payload": "{v = 1, character_id, tag, by, session?}"},
+    {"name": "gameplay.appearance.entitlement_revoked", "payload": "{v = 1, character_id, tag, session?}"}
+  ],
+  "reasons": {
+    "invalid": "malformed: wrong type, unknown field, a required slot left empty, a list for a one-item slot",
+    "unsupported": "the catalogue does not offer it: unknown or planned model, parameter, item, variant, preset, trait; a value outside the model's range; a preview view the runtime lacks; no catalogue",
+    "conflict": "items that cannot be worn together (item conflicts, slot:<id> conflicts)",
+    "restricted": "an item with requires the character holds no entitlement for; force without appearance.admin",
+    "stale": "expected_revision (or the preview's base revision) is no longer the stored revision",
+    "unavailable": "committing a draft preview (create the character instead)",
+    "capacity": "too many previews on the server, or entitlements on the character",
+    "no-session": "the character is not active in a session",
+    "not-found": "no such character, item, model, outfit, entitlement or preview",
+    "retired": "the character is retired"
+  },
+  "limits": {"document_bytes": 16384, "document_depth": 8, "parameters_per_model": 256, "slots": 64, "items_per_slot": 16, "items": 20000, "models": 64, "presets_per_model": 256, "palettes": 64, "palette_colors": 1024, "traits": 64, "tint_channels": 3, "previews": "AppearanceConfig.max_previews (256)", "preview_idle_ms": 600000, "entitlements_per_character": 256, "outfits_per_character": "CharacterConfig.max_outfits (20)"}
+}

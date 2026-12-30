@@ -1,0 +1,2 @@
+{ "id": "garage.dock.7", "kind": "garage", "name": "Dock garage", "interior_id": "interior.garage.small",
+  "instance_mode": "per_owner", "entry": { "x": 0, "y": 0, "z": 3, "heading": 180, "world": 0 } }

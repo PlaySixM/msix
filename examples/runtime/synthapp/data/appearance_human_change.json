@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "archetype": "human",
+  "body": { "height": 1 },
+  "accessories": [ { "slot": "glasses", "drawable": 0 } ]
+}

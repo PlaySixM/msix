@@ -1,0 +1,2 @@
+{ "id": "apt.harbor.2", "kind": "apartment", "name": "Harbor 2", "interior_id": "interior.apartment.small",
+  "instance_mode": "per_owner" }

@@ -1,0 +1,7 @@
+property_apartment_shared.json|property:apt.harbor.1
+property_garage_owner.json|property:garage.dock.7:owner:char-1001
+property_garage_owner.json|property:garage.dock.7:owner:char-2002
+property_garage_owner.json|property:apt.harbor.1
+property_apartment_owner.json|property:apt.harbor.2:owner:char-1001
+property_house.json|property:house.hill.12:owner:char-1001
+property_unknown.json|property:shop.mall.3

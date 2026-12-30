@@ -1,0 +1,54 @@
+name: Check
+# Runs on every pull request, without any secret and without the release key. Official releases are built elsewhere.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    name: No secrets, game files or programs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look at what the change adds
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # The check of the main branch, so that a change cannot switch it off for itself.
+          git show "$BASE:.github/check-change.py" > "$RUNNER_TEMP/check-change.py"
+          python3 -I "$RUNNER_TEMP/check-change.py" "$BASE" "$HEAD"
+  build:
+    name: Build and run the tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/vcpkg
+          key: vcpkg-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy build-essential cmake ninja-build git curl zip unzip tar pkg-config
+          git clone -q https://github.com/microsoft/vcpkg "$HOME/vcpkg"
+          git -C "$HOME/vcpkg" checkout -q 085a2c3559229d0f0828d8eabc5d8acecefef2ba
+          "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          echo "VCPKG_ROOT=$HOME/vcpkg" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          cmake --preset linux-x64
+          cmake --build --preset linux-release
+          ctest --preset linux-release

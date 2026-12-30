@@ -1,0 +1,39 @@
+# CMake package configuration for the MSix server management framework.
+#
+#   find_package(msix_server 0.1 CONFIG REQUIRED)
+#   target_link_libraries(app PRIVATE msix::server)
+#   msix_server_copy_runtime_dlls(app)   # copies msix_server.dll next to app
+#
+# Requirements: MSVC (v143 or newer), C++20, Windows 11 x64, and the same dynamic C
+# runtime as this install (/MD for Release installs, /MDd for Debug installs).
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/msix_serverTargets.cmake")
+
+file(GLOB _msixv_config_files "${CMAKE_CURRENT_LIST_DIR}/msix_serverTargets-*.cmake")
+set(_msixv_has_debug FALSE)
+set(_msixv_has_release FALSE)
+foreach(_msixv_f IN LISTS _msixv_config_files)
+    if(_msixv_f MATCHES "-debug\\.cmake$")
+        set(_msixv_has_debug TRUE)
+    else()
+        set(_msixv_has_release TRUE)
+    endif()
+endforeach()
+if(_msixv_has_debug AND _msixv_has_release)
+    message(FATAL_ERROR "MSix server at ${PACKAGE_PREFIX_DIR} contains both Debug and Release installs. "
+                        "Install each configuration into its own prefix.")
+endif()
+if(_msixv_has_debug)
+    set_property(TARGET msix::server APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS MSIX_SERVER_PACKAGE_CRT_DEBUG)
+else()
+    set_property(TARGET msix::server APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS MSIX_SERVER_PACKAGE_CRT_RELEASE)
+endif()
+
+function(msix_server_copy_runtime_dlls target)
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:msix::server> $<TARGET_FILE_DIR:${target}>
+        VERBATIM)
+endfunction()
+
+check_required_components(msix_server)

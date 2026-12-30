@@ -1,0 +1,53 @@
+# CMake package configuration for the MSix transport (msix_transport.dll).
+#
+#   find_package(msix 0.3 CONFIG REQUIRED)
+#   target_link_libraries(app PRIVATE msix::transport)
+#   msix_copy_runtime_dlls(app)          # copies msix_transport.dll + msquic.dll next to app
+#
+# Requirements for consumers: MSVC (v143 toolset or newer), C++20, Windows 11 x64, and the
+# same dynamic C runtime as this install: /MD for a Release install or package, /MDd for a
+# Debug install. No vcpkg or third-party packages needed.
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/msixTargets.cmake")
+
+file(GLOB _msix_config_files "${CMAKE_CURRENT_LIST_DIR}/msixTargets-*.cmake")
+set(_msix_has_debug FALSE)
+set(_msix_has_release FALSE)
+foreach(_msix_f IN LISTS _msix_config_files)
+    if(_msix_f MATCHES "-debug\\.cmake$")
+        set(_msix_has_debug TRUE)
+    else()
+        set(_msix_has_release TRUE)
+    endif()
+endforeach()
+
+# Debug and Release installs must live in separate prefixes: both install bin/msquic.dll
+# (and msix_certtool.exe) under the same name, so the second install silently replaces
+# the first one's runtime.
+if(_msix_has_debug AND _msix_has_release)
+    message(FATAL_ERROR "MSix at ${PACKAGE_PREFIX_DIR} contains both Debug and Release installs, which share "
+                        "bin/msquic.dll. Install each configuration into its own prefix "
+                        "(share/msix/doc/INTEGRATION_GUIDE.md, section 1).")
+endif()
+
+# The C++ API crosses the DLL boundary, so a consumer must use the same C runtime as this
+# install. Record which one it is; msix/transport/export.hpp refuses to compile code that
+# uses the other runtime (_DEBUG is defined exactly for /MDd), whatever the generator or
+# configuration name. Debug configurations that use /MD are fine.
+if(_msix_has_debug)
+    set_property(TARGET msix::transport APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS MSIX_TRANSPORT_PACKAGE_CRT_DEBUG)
+else()
+    set_property(TARGET msix::transport APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS MSIX_TRANSPORT_PACKAGE_CRT_RELEASE)
+endif()
+
+set(MSIX_RUNTIME_DIR "${PACKAGE_PREFIX_DIR}/bin")
+
+function(msix_copy_runtime_dlls target)
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:msix::transport> $<TARGET_FILE_DIR:${target}>
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${MSIX_RUNTIME_DIR}/msquic.dll" $<TARGET_FILE_DIR:${target}>
+        VERBATIM)
+endfunction()
+
+check_required_components(msix)

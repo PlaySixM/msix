@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "msix:gameplay/appearance.v2",
+  "title": "MSix character appearance, schema 2",
+  "description": "Structure only. Models, parameter ranges, slots, items, variants, tints, presets and traits come from the runtime's catalogue (appearance-catalogue.v1.schema.json); the server checks both, then combinations (conflicts, required slots) and restricted items. Unknown fields are refused. At most 16 KiB of JSON, nested at most 8 deep.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "model"],
+  "properties": {
+    "schema": { "const": 2 },
+    "model": { "$ref": "#/$defs/id", "description": "A model of the catalogue that is not planned." },
+    "preset": { "$ref": "#/$defs/id", "description": "A preset of the model: its items fill the slots the document leaves out." },
+    "parameters": {
+      "type": "object",
+      "description": "Visual parameters by id ('face.jaw_width', 'hair.color'). Scalar parameters take a number in the model's range; index and colour parameters take an integer 0..count-1. Left-out parameters take the model's defaults.",
+      "maxProperties": 256,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "type": "number" }
+    },
+    "items": {
+      "type": "object",
+      "description": "What each slot wears, over the model defaults and the preset. false leaves the slot empty (refused for required slots). Multi-item slots (max_items > 1) take a list.",
+      "maxProperties": 64,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "oneOf": [
+          { "const": false },
+          { "$ref": "#/$defs/selection" },
+          { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/selection" } }
+        ]
+      }
+    },
+    "traits": {
+      "type": "object",
+      "description": "Roleplay values the catalogue defines (age, height in cm, nationality...). Stored and validated, never drawn, never sent to other players.",
+      "maxProperties": 64,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "type": ["integer", "number", "boolean", "string"] }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" },
+    "selection": {
+      "description": "An item id, or the item with a variant and tints (palette indexes, one per tint channel of the item).",
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["item"],
+          "properties": {
+            "item": { "$ref": "#/$defs/id" },
+            "variant": { "$ref": "#/$defs/id" },
+            "tints": { "type": "array", "maxItems": 3, "items": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    { "schema": 2, "model": "female" },
+    {
+      "schema": 2, "model": "female", "preset": "casual",
+      "parameters": { "face.jaw_width": 0.3, "hair.color": 4, "skin.tone": 2 },
+      "items": { "hair": "hair.long", "hat": { "item": "hat.cap", "tints": [3] }, "shoes": false, "jewellery": ["jewellery.ring", "jewellery.chain"] },
+      "traits": { "age": 34, "nationality": "Leonidan" }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# CMake package configuration for the MSix scripting and resource framework.
+#
+#   find_package(msix_scripting 0.2 CONFIG REQUIRED)
+#   target_link_libraries(app PRIVATE msix::scripting)
+#   msix_scripting_copy_runtime_dlls(app)   # copies msix_scripting.dll next to app
+#
+# Requirements: MSVC (v143 or newer), C++20, Windows 11 x64, and the same dynamic C
+# runtime as this install (/MD for Release installs, /MDd for Debug installs).
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/msix_scriptingTargets.cmake")
+
+file(GLOB _msixs_config_files "${CMAKE_CURRENT_LIST_DIR}/msix_scriptingTargets-*.cmake")
+set(_msixs_has_debug FALSE)
+set(_msixs_has_release FALSE)
+foreach(_msixs_f IN LISTS _msixs_config_files)
+    if(_msixs_f MATCHES "-debug\\.cmake$")
+        set(_msixs_has_debug TRUE)
+    else()
+        set(_msixs_has_release TRUE)
+    endif()
+endforeach()
+if(_msixs_has_debug AND _msixs_has_release)
+    message(FATAL_ERROR "MSix scripting at ${PACKAGE_PREFIX_DIR} contains both Debug and Release installs. "
+                        "Install each configuration into its own prefix.")
+endif()
+if(_msixs_has_debug)
+    set_property(TARGET msix::scripting APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS MSIX_SCRIPTING_PACKAGE_CRT_DEBUG)
+else()
+    set_property(TARGET msix::scripting APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS MSIX_SCRIPTING_PACKAGE_CRT_RELEASE)
+endif()
+
+function(msix_scripting_copy_runtime_dlls target)
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:msix::scripting> $<TARGET_FILE_DIR:${target}>
+        VERBATIM)
+endfunction()
+
+check_required_components(msix_scripting)

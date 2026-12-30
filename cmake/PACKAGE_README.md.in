@@ -1,0 +1,38 @@
+# MSix transport @PROJECT_VERSION@ (Windows x64, Release)
+
+Engine-independent network transport for community-hosted, server-authoritative
+multiplayer: QUIC/TLS 1.3 via MsQuic with certificate pinning and signed server discovery.
+
+See `LICENSE` and `share/msix/doc/THIRD_PARTY_NOTICES.md` before you redistribute anything from this package.
+
+## Contents
+
+| Path | |
+|---|---|
+| `bin/msix_transport.dll`, `bin/msquic.dll` | Runtime (deploy both next to your executable, from the same package) |
+| `bin/msix_certtool.exe` | Server certificates and signed server lists |
+| `lib/msix_transport.lib`, `lib/cmake/msix/` | Import library and CMake package |
+| `include/msix/transport/` | Public headers (`msix_transport.hpp` includes everything) |
+| `share/msix/doc/` | INTEGRATION_GUIDE, SECURITY, PLATFORM, MIGRATION_0.2_TO_0.3, RELEASE_NOTES_@PROJECT_VERSION@, THIRD_PARTY_NOTICES |
+| `share/msix/examples/reference/` | Reference application (CMake project) |
+| `share/msix/licenses/` | Third-party licences; ship them with your product |
+| `LICENSE` | MSix licence notice |
+
+## Use from CMake
+
+```cmake
+find_package(msix @PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@ CONFIG REQUIRED)   # -DCMAKE_PREFIX_PATH=<this folder>
+target_link_libraries(your_target PRIVATE msix::transport)
+msix_copy_runtime_dlls(your_target)
+```
+
+Requirements:
+- Windows 11 x64.
+- MSVC v143 or newer, C++20, and the **Release** dynamic CRT (`/MD`).
+- Build **RelWithDebInfo** for debugging and **Release** for production. Code compiled with the Debug C runtime (`/MDd`) is refused with a clear `#error` when it uses this package through `find_package`; other build systems must ensure `/MD` themselves.
+- The VC++ 2015-2022 x64 redistributable (14.44 or newer) on target machines.
+
+Compatibility: programs built against this package refuse to start next to an `msix_transport.dll` from another 0.x minor version, or from 0.3.0 ("entry point not found"). Programs that delay-load the DLL must call `msix::net::verify_dll_abi()` first. Always deploy the DLLs from the package you built against.
+
+Try it: `cmake -S share/msix/examples/reference -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+-DCMAKE_PREFIX_PATH=<this folder>`, `cmake --build build`, `build\msix_reference.exe demo`.

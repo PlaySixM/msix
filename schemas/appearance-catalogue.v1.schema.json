@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "msix:gameplay/appearance-catalogue.v1",
+  "title": "MSix appearance catalogue, schema 1",
+  "description": "What a runtime adapter can draw, published by the adapter (or by the operator for it) and read by the server (AppearanceCatalogue::from_value) and by clients. Every model, parameter and item states its support level: planned (refused), synthetic (data only, no runtime), experimental (implemented, not verified live) or verified (verified live on this runtime). Loading also checks references (slots, palettes, items, conflicts) and that each model's defaults and presets make valid appearances. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "models"],
+  "properties": {
+    "schema": { "const": 1 },
+    "runtime": { "type": "string", "maxLength": 128, "description": "Who published it (free text)." },
+    "description": { "type": "string" },
+    "palettes": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "maxLength": 128 },
+          "description": { "type": "string" },
+          "colors": { "type": "array", "minItems": 1, "maxItems": 1024, "description": "Entries for UIs ({label, rgb...}); only the count matters to the server." },
+          "size": { "type": "integer", "minimum": 1, "maximum": 1024 }
+        }
+      }
+    },
+    "parameters": {
+      "type": "object", "maxProperties": 512,
+      "description": "Shared parameter definitions; models list the ones they have and may override ranges and defaults.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/parameter" }
+    },
+    "slots": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "maxLength": 128 },
+          "group": { "type": "string", "maxLength": 32 },
+          "description": { "type": "string" },
+          "required": { "type": "boolean", "default": false },
+          "outfit": { "type": "boolean", "default": true, "description": "Part of an outfit: replaced when an outfit is applied. Hair and tattoos are usually not." },
+          "max_items": { "type": "integer", "minimum": 1, "maximum": 16, "default": 1 }
+        }
+      }
+    },
+    "models": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["archetype"],
+        "properties": {
+          "label": { "type": "string", "maxLength": 128 },
+          "archetype": { "$ref": "#/$defs/id", "description": "female, male, or a server-defined base such as custom.robot." },
+          "support": { "$ref": "#/$defs/support" },
+          "description": { "type": "string" },
+          "runtime": { "description": "Opaque data for the runtime adapter (for example the model key). Never needed by resources." },
+          "parameters": {
+            "type": "object", "maxProperties": 256,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "$ref": "#/$defs/parameter", "description": "{} takes the shared definition; fields given override it. A parameter without a shared definition needs kind." }
+          },
+          "slots": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/id" } },
+          "default_items": { "type": "object", "description": "Items every document of the model starts with: {slot: selection} as in appearance.v2." },
+          "presets": {
+            "type": "object", "maxProperties": 256,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "maxLength": 128 },
+                "description": { "type": "string" },
+                "items": { "type": "object" },
+                "runtime": { "description": "Opaque data for the runtime adapter (for example an outfit preset key)." }
+              }
+            }
+          },
+          "preview": {
+            "type": "object", "additionalProperties": false,
+            "description": "What a preview of this model can show. Leave out what the runtime cannot do: requests for it are refused (unsupported).",
+            "properties": {
+              "cameras": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/id" } },
+              "lighting": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/id" } },
+              "rotation": { "type": "boolean", "default": false }
+            }
+          },
+          "legacy": {
+            "type": "object",
+            "description": "Schema 1 field paths ('skin_tone', 'hair.color', 'face.morphs.nose_width') mapped to parameter ids, for migrate_v1.",
+            "additionalProperties": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "items": {
+      "type": "object", "maxProperties": 20000,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["slot"],
+        "properties": {
+          "slot": { "$ref": "#/$defs/id" },
+          "label": { "type": "string", "maxLength": 128 },
+          "description": { "type": "string" },
+          "models": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/id" }, "description": "Leave out: every model with the slot." },
+          "variants": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/id" }, "description": "Material or colour variations; the first is the default." },
+          "tints": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/id" }, "description": "One palette per tint channel." },
+          "tags": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/id" } },
+          "requires": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/tag" }, "description": "Entitlements, any of which lets a character put it on." },
+          "conflicts": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/tag" }, "description": "Item ids, or slot:<id>, it cannot be worn with." },
+          "covers": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/id" }, "description": "Slots it hides (a drawing hint, not a conflict)." },
+          "support": { "$ref": "#/$defs/support" },
+          "price": { "type": "number", "description": "For shops; the server does not use it." },
+          "runtime": { "description": "Opaque data for the runtime adapter (kit key, state...)." },
+          "legacy": {
+            "type": "object", "required": ["slot", "drawable"],
+            "properties": { "slot": { "type": "string" }, "drawable": { "type": "integer" }, "texture": { "type": "integer" } },
+            "description": "The schema 1 component it replaces, for migrate_v1."
+          }
+        }
+      }
+    },
+    "traits": {
+      "type": "object", "maxProperties": 64,
+      "description": "Roleplay values stored with the appearance and never drawn.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["type"],
+        "properties": {
+          "label": { "type": "string", "maxLength": 128 },
+          "description": { "type": "string" },
+          "type": { "enum": ["integer", "number", "boolean", "text", "choice"] },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "max_length": { "type": "integer", "minimum": 1, "maximum": 1024, "default": 64 },
+          "choices": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" },
+    "tag": { "type": "string", "pattern": "^[a-z0-9._:-]{1,64}$" },
+    "support": { "enum": ["planned", "synthetic", "experimental", "verified"], "default": "synthetic" },
+    "parameter": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "maxLength": 128 },
+        "group": { "type": "string", "maxLength": 32, "description": "Default: the id up to the first '.'." },
+        "description": { "type": "string" },
+        "kind": { "enum": ["scalar", "index", "color"] },
+        "min": { "type": "number", "default": -1 },
+        "max": { "type": "number", "default": 1 },
+        "count": { "type": "integer", "minimum": 1, "maximum": 100000, "description": "Index parameters: values 0..count-1." },
+        "palette": { "$ref": "#/$defs/id", "description": "Colour parameters: values 0..palette size-1." },
+        "default": { "type": "number" },
+        "support": { "$ref": "#/$defs/support" },
+        "runtime": { "description": "Opaque data for the runtime adapter." }
+      }
+    }
+  }
+}
